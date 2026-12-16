@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Auto-Chat (iceposeidon)
 // @namespace    https://github.com/itsavibecode/userscripts
-// @version      0.39.3
+// @version      0.39.4
 // @description  Auto-send a message to a Kick.com chat on a timer without needing window focus. Draggable GUI to change the message, interval, and cooldown.
 // @author       itsavibecode
 // @match        https://kick.com/iceposeidon*
@@ -867,9 +867,15 @@
       /* Collapsed = a small pill that hugs its (short) label, not the full panel
          width. The header is the only thing showing, so tighten it and drop its
          divider line; the title stops stretching and ellipsizes if ever long. */
-      #kac-main.kac-collapsed{width:auto;min-width:0}
-      #kac-main.kac-collapsed #kac-head{padding:5px 9px;gap:6px;border-bottom:none}
-      #kac-main.kac-collapsed #kac-title{flex:0 1 auto;max-width:180px}
+      #kac-main.kac-collapsed{width:auto;min-width:0;border-color:#c9c9d1}
+      /* Light pill so the minimized bar stands out on Kick's dark UI (the
+         expanded panel stays dark). Dark text + a darker green run-dot keep
+         contrast on the light background. */
+      #kac-main.kac-collapsed #kac-head{padding:5px 9px;gap:6px;border-bottom:none;background:#f3f3f6}
+      #kac-main.kac-collapsed #kac-title{flex:0 1 auto;max-width:180px;color:#15151a}
+      #kac-main.kac-collapsed #kac-collapse{color:#55555f}
+      #kac-main.kac-collapsed #kac-head .dot{background:#6a6a73}
+      #kac-main.kac-collapsed #kac-head .dot.on{background:#17a30a;box-shadow:0 0 6px rgba(23,163,10,.6)}
       #kac-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;
         overflow-y:auto;overflow-x:hidden}
       #kac-body.hidden{display:none}
