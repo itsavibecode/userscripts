@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Auto-Chat (iceposeidon)
 // @namespace    https://github.com/itsavibecode/userscripts
-// @version      0.39.2
+// @version      0.39.3
 // @description  Auto-send a message to a Kick.com chat on a timer without needing window focus. Draggable GUI to change the message, interval, and cooldown.
 // @author       itsavibecode
 // @match        https://kick.com/iceposeidon*
@@ -864,6 +864,12 @@
       #kac-head .dot.on{background:#53fc18;box-shadow:0 0 8px #53fc18}
       #kac-title{font-weight:700;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #kac-collapse{cursor:pointer;background:none;border:none;color:#9a9aa3;font-size:14px;padding:0 2px}
+      /* Collapsed = a small pill that hugs its (short) label, not the full panel
+         width. The header is the only thing showing, so tighten it and drop its
+         divider line; the title stops stretching and ellipsizes if ever long. */
+      #kac-main.kac-collapsed{width:auto;min-width:0}
+      #kac-main.kac-collapsed #kac-head{padding:5px 9px;gap:6px;border-bottom:none}
+      #kac-main.kac-collapsed #kac-title{flex:0 1 auto;max-width:180px}
       #kac-body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;
         overflow-y:auto;overflow-x:hidden}
       #kac-body.hidden{display:none}
@@ -1710,7 +1716,10 @@
   // match the column's height automatically (flex align-stretch).
   function applySize() {
     const m = ui.main;
-    m.style.width = settings.size.w ? settings.size.w + 'px' : '';
+    // Collapsed hugs its label (a compact pill), so don't pin the saved/base
+    // panel width — let CSS shrink it to content.
+    m.classList.toggle('kac-collapsed', settings.collapsed);
+    m.style.width = (settings.size.w && !settings.collapsed) ? settings.size.w + 'px' : '';
     m.style.height = (settings.size.h && !settings.collapsed) ? settings.size.h + 'px' : '';
     // The resize grip only makes sense when expanded — hide it when collapsed
     // so it can't be dragged into blank space.
@@ -2166,7 +2175,7 @@
       ui.status.innerHTML = `Paused — not on <b>@${target}</b> (here: @${currentChannel() || '—'})`;
       const wtail = watchTitleTail();
       ui.titleEl.textContent = settings.collapsed
-        ? `Paused @${target}${wtail}`
+        ? 'paused'
         : `${TITLE} · paused${wtail}`;
       return;
     }
@@ -2178,13 +2187,13 @@
       // the scheduled-message countdown (e.g. !claim 3h59m) and the watch scope.
       const tail = secondTitleTail() + watchTitleTail();
       ui.titleEl.textContent = settings.collapsed
-        ? `${secs}s · ${sendCount} sent${tail}`
+        ? `${secs}s · ${sendCount}`
         : `${TITLE} · ${secs}s · ${sendCount} sent${tail}`;
     } else {
       ui.status.innerHTML = `Idle · target @${target} · sent ${sendCount}`;
       const wtail = watchTitleTail();
       ui.titleEl.textContent = settings.collapsed
-        ? `Idle · ${sendCount} sent${wtail}`
+        ? (sendCount ? `idle · ${sendCount}` : 'idle')
         : `${TITLE}${wtail}`;
     }
   }
